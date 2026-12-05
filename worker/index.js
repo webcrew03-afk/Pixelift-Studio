@@ -1,8 +1,9 @@
 import { handleDownload, handleFulfill, handleLead, handleOffer } from "./download.js";
 
 const SHORT_LINKS = {
-  "/dashboard": "/?buy=dashboard",
-  "/buy": "/?buy=dashboard",
+  // Motion Dashboard is sold on Gumroad now
+  "/dashboard": "https://webcrew4.gumroad.com/l/motion-dashboard",
+  "/buy": "https://webcrew4.gumroad.com/l/motion-dashboard",
   // Public links go to the "Get the code" form; the offer price is only sent by email.
   "/insta": "/get/?src=instagram",
   "/yt": "/get/?src=youtube",
