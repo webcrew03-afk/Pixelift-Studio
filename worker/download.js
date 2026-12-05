@@ -144,7 +144,7 @@ export async function handleLead(request, env) {
     subject: `Your Pixelift offer: ${product.name} at ${rupees(OFFER_PRICE)}`,
     html: offerEmailHtml({ name, product, link }),
     text: offerEmailText({ name, product, link }),
-    lead: { name, email, src },
+    lead: { name, email, src, link, expires: new Date(exp * 1000).toISOString() }, // link + expiry let the script send a reminder
   });
   if (!sent) return json({ ok: false, error: "We couldn't send the email. Please try again in a minute." }, 502);
   return json({ ok: true, email: maskEmail(email), hours: OFFER_HOURS });
