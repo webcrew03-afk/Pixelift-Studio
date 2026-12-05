@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Get the code · Pixelift Studio</title>
-<meta name="description" content="Get the full source code for the Pixelift Motion Dashboard — 15 animations in clean HTML, CSS & JS. Enter your email for a personal offer.">
+<meta name="description" content="Get the full source code for the Pixelift Motion Dashboard — 15 animations in clean HTML, CSS & JS.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07070d">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Get the Motion Dashboard code · Pixelift Studio">
-<meta property="og:description" content="15 animations in clean HTML, CSS & JS. Enter your email for a personal offer.">
+<meta property="og:description" content="15 animations in clean HTML, CSS & JS. Get the download link by email.">
 <meta property="og:image" content="https://pixeliftstudio.uk/assets/img/og-image.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,13 +79,13 @@
   <section class="card" id="card">
     <form id="f" novalidate>
       <h2>Get the code</h2>
-      <p class="sub">Enter your email and we'll send you a <b>personal offer link</b> straight away.</p>
+      <p class="sub">Enter your email and we'll send you the <b>download link</b> straight away.</p>
       <label for="name">Your name</label>
       <input id="name" name="name" autocomplete="name" placeholder="e.g. Rahul" required>
       <label for="email">Email</label>
       <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button id="go" type="submit">Send me the offer →</button>
+      <button id="go" type="submit">Send me the link →</button>
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
       <p class="fine">We'll only email you about this kit and future Pixelift drops. No spam.</p>
     </form>
@@ -113,10 +113,10 @@
         if (!r.ok) throw new Error((r.d && r.d.error) || "Something went wrong. Please try again.");
         document.getElementById("card").innerHTML =
           '<div class="done"><div class="big">📩</div><h2>Check your inbox</h2>' +
-          "<p>We've sent your personal offer link to <b>" + esc(email) + "</b>.</p>" +
-          "<p>It works for " + (r.d.hours || 48) + " hours. If you don't see it in a minute, check <b>Spam</b> or <b>Promotions</b>.</p></div>";
+          "<p>We've sent the link to <b>" + esc(email) + "</b>.</p>" +
+          "<p>If you don't see it in a minute, check <b>Spam</b> or <b>Promotions</b>.</p></div>";
       })
-      .catch(function (err) { go.disabled = false; go.textContent = "Send me the offer →"; show(err.message || "Something went wrong. Please try again."); });
+      .catch(function (err) { go.disabled = false; go.textContent = "Send me the link →"; show(err.message || "Something went wrong. Please try again."); });
   });
   function show(t, el) { msg.textContent = t; msg.className = "msg err"; if (el) el.focus(); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }

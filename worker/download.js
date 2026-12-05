@@ -53,6 +53,8 @@ const RAZORPAY_KEY_ID = "rzp_live_U2flCuJa3INWiY";
 const SITE = "https://pixeliftstudio.uk";
 const OFFER_PRICE = 100000; // paise (₹1,000) for personal offer links
 const OFFER_HOURS = 48;
+// The "Get the code" form now emails this link (Motion Dashboard sells on Gumroad).
+const GUMROAD_DASHBOARD = "https://webcrew4.gumroad.com/l/motion-dashboard";
 const LINK_VALID_DAYS = 30;
 const SUPPORT_EMAIL = "hello@pixelift.studio";
 const DEFAULT_FROM = "Pixelift Studio <orders@pixeliftstudio.uk>";
@@ -135,19 +137,17 @@ export async function handleLead(request, env) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ ok: false, error: "Please enter a valid email." }, 400);
   if (!emailConfigured(env) || !keySecret(env)) return json({ ok: false, error: "Offers are being set up. Please try again soon." }, 503);
 
-  const exp = Math.floor(Date.now() / 1000) + OFFER_HOURS * 3600;
-  const token = await makeOffer(env, email, exp, src);
-  const link = `${SITE}/?buy=dashboard&offer=${token}`;
+  const link = GUMROAD_DASHBOARD;
   const product = PRODUCTS["kit-dashboard"];
   const sent = await sendEmail(env, {
     to: email,
-    subject: `Your Pixelift offer: ${product.name} at ${rupees(OFFER_PRICE)}`,
-    html: offerEmailHtml({ name, product, link }),
-    text: offerEmailText({ name, product, link }),
-    lead: { name, email, src, link, expires: new Date(exp * 1000).toISOString() }, // link + expiry let the script send a reminder
+    subject: `Your link: ${product.name} source code`,
+    html: linkEmailHtml({ name, product, link }),
+    text: linkEmailText({ name, product, link }),
+    lead: { name, email, src, link },
   });
   if (!sent) return json({ ok: false, error: "We couldn't send the email. Please try again in a minute." }, 502);
-  return json({ ok: true, email: maskEmail(email), hours: OFFER_HOURS });
+  return json({ ok: true, email: maskEmail(email) });
 }
 
 export async function handleOffer(request, env) {
@@ -381,6 +381,34 @@ Thanks,
 Pixelift Studio
 
 You're receiving this email because you bought ${product.name} on pixeliftstudio.uk.`;
+}
+
+function linkEmailHtml({ name, product, link }) {
+  const first = name ? esc(name.split(" ")[0]) : "there";
+  return `<!doctype html><html><body style="margin:0;padding:24px 16px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#222222;font-size:15px;line-height:1.6">
+<div style="max-width:560px;margin:0 auto">
+<p style="margin:0 0 16px">Hi ${first},</p>
+<p style="margin:0 0 16px">Thanks for your interest in <b>${esc(product.name)}</b>, the full source code from the Pixelift video: ${esc(product.blurb)}</p>
+<p style="margin:0 0 8px"><a href="${esc(link)}" style="color:#5b3fd6;font-weight:bold">Get ${esc(product.name)} on Gumroad ($19)</a></p>
+<p style="margin:0 0 16px;font-size:13px;color:#555555">Pay by card or PayPal, and Gumroad emails you the download straight away.</p>
+<p style="margin:0 0 4px">If you have any questions, just reply to this email.</p>
+<p style="margin:0 0 24px">Thanks,<br>Pixelift Studio</p>
+<p style="margin:0;font-size:12px;color:#888888">You're receiving this email because you asked for the ${esc(product.name)} source code on pixeliftstudio.uk.</p>
+</div></body></html>`;
+}
+
+function linkEmailText({ name, product, link }) {
+  return `Hi ${name ? name.split(" ")[0] : "there"},
+
+Thanks for your interest in ${product.name}, the full source code from the Pixelift video.
+
+Get it on Gumroad ($19):
+${link}
+
+Pay by card or PayPal, and Gumroad emails you the download straight away.
+
+Thanks,
+Pixelift Studio`;
 }
 
 function offerEmailHtml({ name, product, link }) {
