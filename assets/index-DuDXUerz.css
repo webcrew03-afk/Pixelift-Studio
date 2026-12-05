@@ -3,3 +3,4 @@
 @media(max-width:899px){.hero{min-height:0;padding-top:calc(env(safe-area-inset-top,0px) + 400px)}.hero-canvas{bottom:auto!important;height:calc(env(safe-area-inset-top,0px) + 410px)!important;top:0}.hero:after{height:calc(100% - 330px)}}
 @media(max-width:380px){.hero{padding-top:calc(env(safe-area-inset-top,0px) + 340px)}.hero-canvas{height:calc(env(safe-area-inset-top,0px) + 350px)!important}.hero:after{height:calc(100% - 280px)}}
 .cards:has(>.card:only-child){grid-template-columns:minmax(0,640px);justify-content:center}.cards>.card:only-child .card-media{height:340px}@media(max-width:520px){.cards>.card:only-child .card-media{height:200px}}
+.card-demo{display:block;text-align:center;margin-top:12px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none}.card-demo:hover{color:var(--text)}.cards>.card .card-media img[src*="kit-ash"]{object-position:center 30%}
