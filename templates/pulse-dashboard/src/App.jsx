@@ -21,9 +21,13 @@ const grid = {
 };
 
 export default function App() {
-  const [range, setRange] = useState("30D");
-  const [theme, setTheme] = useState(() => localStorage.getItem("pulse-theme") || "dark");
-  const [page, setPage] = useState("overview");
+  const boot = window.claude?.hot?.data ?? {};
+  const [range, setRange] = useState(boot.range ?? "30D");
+  const [theme, setTheme] = useState(() => {
+    try { const t = localStorage.getItem("pulse-theme"); if (t) return t; } catch {}
+    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  });
+  const [page, setPage] = useState(boot.page ?? "overview");
   const [palette, setPalette] = useState(false);
   const [menu, setMenu] = useState(false);
   const [toast, setToast] = useState(null);
@@ -32,8 +36,11 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("pulse-theme", theme);
+    try { localStorage.setItem("pulse-theme", theme); } catch {}
   }, [theme]);
+
+  // Keep range and page when the hosted preview reloads on a new version
+  useEffect(() => { window.claude?.hot?.snapshot?.(() => ({ range, page })); }, [range, page]);
 
   useEffect(() => {
     const onKey = (e) => {
