@@ -46,3 +46,7 @@ src/
 `getData(range)` in `src/data.js` returns everything the overview shows. Keep the same shape and the charts animate between old and new values on their own. Each series needs the same number of points (24 by default) for the line to morph instead of redraw.
 
 To restyle, change the colour tokens at the top of `styles.css` (`--purple`, `--teal`, `--pink`, `--yellow`, `--bg`, …).
+
+## Promo video
+
+`scripts/record-demo.cjs` drives the dashboard with Playwright: a visible cursor, captions, and title cards at the start and end. It captures frames through Chrome's screencast. Usage is at the top of the file; it needs Playwright and ffmpeg. During recording it turns off the frosted-glass blur on the cards (it costs about two-thirds of the frame rate in headless Chrome) and makes the cards slightly more opaque to match.
