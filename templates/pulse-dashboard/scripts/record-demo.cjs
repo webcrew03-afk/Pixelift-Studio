@@ -1,6 +1,7 @@
 // Records the promo video. Run 'npm run build && npx vite preview --port 4173' first, then:
 //   node scripts/record-demo.cjs 1920 1080 ./out-wide wide      (16:9, 60 fps)
-//   node scripts/record-demo.cjs 540 960 ./out-tall tall 2      (9:16 at 1080x1920)
+//   node scripts/record-demo.cjs 540 960 ./out-tall tall 2      (9:16 Reel at 1080x1920)
+//   node scripts/record-demo.cjs 540 960 ./out-short shorts 2   (35 s YouTube Short, captions kept clear of the Shorts buttons)
 // Then encode: ffmpeg -f concat -safe 0 -i ./out-wide/list.txt -vf fps=60,format=yuv420p -c:v libx264 -crf 18 -movflags +faststart demo.mp4
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -32,6 +33,8 @@ const CURSOR = `
   #fx-card .chips b{font:600 var(--c,18px) Inter,sans-serif;padding:10px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
   #fx-cap{position:fixed;left:50%;bottom:var(--cb,48px);z-index:99980;transform:translate(-50%,20px);opacity:0;padding:14px 26px;border-radius:16px;background:rgba(10,10,18,.82);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);color:#fff;font:600 var(--cf,24px) Inter,sans-serif;white-space:nowrap;transition:all .45s cubic-bezier(.22,1,.36,1);box-shadow:0 20px 50px -10px rgba(0,0,0,.6)}
   #fx-cap.on{opacity:1;transform:translate(-50%,0)}
+  #fx-cap.top{bottom:auto;top:var(--ct,18%)}
+  #fx-cover{position:fixed;inset:0;z-index:99995;background:#07070d;transition:opacity .45s ease}
   #fx-cap i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:12px;background:linear-gradient(135deg,#8b5cf6,#14b8a6);vertical-align:middle}
   \`;
   const c = document.createElement('div'); c.id = 'fx-cur';
@@ -78,6 +81,49 @@ const LOGO = '<div class="logo"><svg width="40" height="40" viewBox="0 0 24 24" 
   async function scrollTo(y, ms = 1000) { await p.evaluate(([y, ms]) => new Promise(res => { const s = scrollY, t0 = performance.now(); const e = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2; (function f(now){ const k = Math.min(1,(now-t0)/ms); scrollTo(0, s + (y - s) * e(k)); k < 1 ? requestAnimationFrame(f) : res(); })(t0); }), [y, ms]); }
 
   async function scrollToEl(sel, off = 90, ms = 1100) { const y = await p.evaluate(([sel, off]) => document.querySelector(sel).getBoundingClientRect().top + scrollY - off, [sel, off]); await scrollTo(Math.max(0, y), ms); }
+  if (MODE === 'shorts') {
+    await p.goto('http://localhost:4173/?' + Date.now(), { waitUntil: 'domcontentloaded' });
+    await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(() => { const r = document.documentElement.style; r.setProperty('--t','64px'); r.setProperty('--p','19px'); r.setProperty('--c','14px'); r.setProperty('--cf','19px'); r.setProperty('--ct','14.5%');
+      document.getElementById('fx-cap').classList.add('top'); const c = document.createElement('div'); c.id = 'fx-cover'; document.body.appendChild(c); });
+    await sleep(400);
+    // Remount the overview behind the cover, then reveal it and start capturing on the same beat
+    await p.evaluate(() => [...document.querySelectorAll('.nav-item')].find(b => b.textContent.includes('Analytics'))?.click());
+    await sleep(250);
+    await p.evaluate(() => { [...document.querySelectorAll('.nav-item')].find(b => b.textContent.includes('Overview'))?.click(); document.getElementById('fx-cover').remove(); });
+    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: w * dpr, maxHeight: h * dpr, everyNthFrame: 1 });
+    await caption('A React dashboard where everything moves');
+    await sleep(3000);
+    await caption('Tap a range — charts morph');
+    await click('.segmented button >> nth=0', .5, .5, 500); await sleep(1500);
+    await click('.segmented button >> nth=2', .5, .5, 400); await sleep(1500);
+    await caption('Drag for live tooltips');
+    await scrollToEl('.revenue', 70, 900);
+    const c = await box('.revenue .chart');
+    await glide(c.x + c.width * .08, c.y + c.height * .5, 450);
+    await glide(c.x + c.width * .92, c.y + c.height * .5, 2200);
+    await glide(w * .85, h * .92, 350);
+    await caption('Live sales feed');
+    await scrollToEl('.feed', 60, 900); await sleep(2600);
+    await caption('Every chart reacts');
+    await scrollToEl('.bars', 190, 900);
+    const bars = await p.locator('.bar-col').all();
+    for (const bc of bars.slice(1, 5)) { const r = await bc.boundingBox(); await glide(r.x + r.width / 2, r.y + r.height * .75, 220); await sleep(150); }
+    await scrollToEl('.donut', 200, 800);
+    const d = await box('.donut'); const R = d.width * .35, cx = d.x + d.width / 2, cy = d.y + d.height / 2;
+    for (const a of [-60, 60, 200]) { const rad = a * Math.PI / 180; await glide(cx + Math.cos(rad) * R, cy + Math.sin(rad) * R, 350); await sleep(450); }
+    await caption('Sort — rows glide into place');
+    await scrollToEl('.products', 210, 900); await sleep(200);
+    await click('.th button >> nth=3', .5, .5, 500); await sleep(1300);
+    await click('.th button >> nth=2', .5, .5, 400); await sleep(1300);
+    await caption('Dark and light mode');
+    await scrollTo(0, 1000);
+    await click('[aria-label="Toggle theme"]', .5, .5, 500); await sleep(1800);
+    await click('[aria-label="Toggle theme"]', .5, .5, 300); await sleep(1300);
+    await caption('');
+    await card(LOGO + '<h1><span>Pulse</span></h1><p>Animated React Dashboard</p><div class="chips"><b>pixeliftstudio.uk</b></div>', true);
+    await sleep(2800);
+  } else {
   const tall = MODE === 'tall';
   // Load the page under the intro card, so the dashboard's own entrance plays when the card fades
   await p.goto('http://localhost:4173/?' + Date.now(), { waitUntil: 'domcontentloaded' });
@@ -186,6 +232,7 @@ const LOGO = '<div class="logo"><svg width="40" height="40" viewBox="0 0 24 24" 
 
   await card(LOGO + '<h1><span>Pulse</span></h1><p>Animated React Dashboard</p><div class="chips"><b>pixeliftstudio.uk</b></div>', true);
   await sleep(3400);
+  }
   const stopT = Date.now() / 1000;
   await cdp.send('Page.stopScreencast');
   // concat list with real frame durations
